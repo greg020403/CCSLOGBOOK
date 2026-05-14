@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register - Visitor Logbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body style="justify-content: center;">
+  <div style="background:rgba(0,0,0,0.8); padding:40px; border-radius:15px; border:2px solid #ff9800; text-align:center; width:350px;">
+    <h2 style="color:#ff9800;">CREATE ACCOUNT</h2>
+    <input type="text" id="regUser" placeholder="Choose Username"><br>
+    <input type="password" id="regPass" placeholder="Password"><br><br>
+    <button id="regBtn" style="width:100%; padding:12px; background:#ff9800; border:none; border-radius:50px; color:white; font-weight:bold; cursor:pointer;">REGISTER</button>
+    <p id="regStatus" style="font-size:14px; margin-top:15px; color:#ff6b6b;"></p>
+    <a href="login.html" style="color:white; font-size:12px;">May account na? Login.</a>
+  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLxFIINzE7h3qY9oOEQXUKq2swoGT0P40",
+      authDomain: "logbook-system-d9872.firebaseapp.com",
+      projectId: "logbook-system-d9872",
+      storageBucket: "logbook-system-d9872.firebasestorage.app",
+      messagingSenderId: "80738821727",
+      appId: "1:80738821727:web:953baa058457152958ddea"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const regBtn    = document.getElementById('regBtn');
+    const regStatus = document.getElementById('regStatus');
+
+    regBtn.onclick = async () => {
+      const username = document.getElementById('regUser').value.trim();
+      const password = document.getElementById('regPass').value;
+      if (!username || !password) { regStatus.textContent = "Punan ang lahat ng fields."; return; }
+      if (password.length < 6) { regStatus.textContent = "Password ay dapat 6 characters man lang."; return; }
+
+      const virtualEmail = username.toLowerCase() + "@logbook.com";
+      regBtn.disabled = true;
+      regBtn.textContent = "Creating...";
+      regStatus.textContent = "";
+
+      try {
+        await createUserWithEmailAndPassword(auth, virtualEmail, password);
+        alert("Account Created! Login na tayo.");
+        window.location.href = "login.html";
+      } catch (err) {
+        let msg = "Hindi nagawa ang account.";
+        if (err.code === "auth/email-already-in-use") msg = "Ginagamit na ang username na iyan. Pumili ng iba.";
+        if (err.code === "auth/weak-password") msg = "Masyadong mahina ang password. Gamitin ang 6+ characters.";
+        if (err.code === "auth/network-request-failed") msg = "Walang internet connection.";
+        regStatus.textContent = msg;
+      } finally {
+        regBtn.disabled = false;
+        regBtn.textContent = "REGISTER";
+      }
+    };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter') regBtn.click(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+ <title>Login - Visitor Logbook</title>
+ <link rel="stylesheet" href="style.css">
+</head>
+<body style="justify-content: center;">
+ <div style="background: rgba(0,0,0,0.8); padding: 40px; border-radius: 15px; border: 2px solid #ff9800; text-align: center; width: 350px;">
+ <h2 style="color: #ff9800;">SYSTEM LOGIN</h2>
+ <input type="text" id="loginUser" placeholder="Username"><br>
+ <input type="password" id="loginPass" placeholder="Password"><br><br>
+ <button id="loginBtn" style="width: 100%; padding: 12px; background: #ff9800; border: none; border-radius: 50px; color: white; font-weight: bold; cursor: pointer;">LOGIN</button>
+ <p id="authStatus" style="color: #ff4444; font-size: 14px; margin-top: 15px;"></p>
+ </div>
+
+ <script type="module">
+ import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+ import { getAuth, signInWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+ const firebaseConfig = {
+ apiKey: "AIzaSyBLxFIINzE7h3qY9oOEQXUKq2swoGT0P40",
+ authDomain: "logbook-system-d9872.firebaseapp.com",
+ databaseURL: "https://logbook-system-d9872-default-rtdb.firebaseio.com",
+ projectId: "logbook-system-d9872",
+ storageBucket: "logbook-system-d9872.firebasestorage.app",
+ messagingSenderId: "80738821727",
+ appId: "1:80738821727:web:953baa058457152958ddea",
+ measurementId: "G-W7DP8M96Z2"
+ };
+
+ const app = initializeApp(firebaseConfig);
+ const auth = getAuth(app);
+
+ signOut(auth).catch(() => {});
+ localStorage.clear();
+ setPersistence(auth, browserSessionPersistence);
+
+ document.getElementById('loginBtn').onclick = async () => {
+ const user = document.getElementById('loginUser').value;
+ const pass = document.getElementById('loginPass').value;
+ const isCharAdmin = user.toLowerCase().includes('admin'); 
+ 
+ try {
+ const virtualEmail = user.toLowerCase() + "@logbook.com";
+ await signInWithEmailAndPassword(auth, virtualEmail, pass);
+ localStorage.setItem('userRole', isCharAdmin ? 'admin' : 'user');
+ window.location.href = 'index.html'; 
+ } catch (error) {
+ alert("Maling Username o Password!");
+ }
+ };
+ </script>
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html>
+<head>
+ <title>Visitor Logbook - System</title>
+ <link rel="stylesheet" href="style.css">
+ <link rel="icon" href="data:,">
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+/* =====================================================
+   ADMIN DASHBOARD — TRANSITION & ANIMATION ADDITIONS
+   ===================================================== */
+
+/* Admin dashboard section fade-in */
+#admin-only-section {
+  animation: fadeSlideIn 0.4s ease both;
+}
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* QR section fade-in */
+#visitor-form-section {
+  animation: fadeIn 0.4s ease both;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Admin dashboard top buttons */
+#admin-only-section button {
+  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+#admin-only-section button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  filter: brightness(1.1);
+}
+#admin-only-section button:active {
+  transform: translateY(0px);
+  filter: brightness(0.95);
+}
+
+/* Top bar admin/logout buttons */
+#adminLoginBtn, #logoutBtn {
+  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+#adminLoginBtn:hover, #logoutBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  filter: brightness(1.1);
+}
+#adminLoginBtn:active, #logoutBtn:active {
+  transform: translateY(0);
+}
+
+/* Table row hover */
+#logTable tr {
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+#logTable tr:hover td {
+  background-color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Delete button */
+#logTable button {
+  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease !important;
+}
+#logTable button:hover {
+  background: #cc0000 !important;
+  transform: scale(1.05) !important;
+  box-shadow: 0 3px 10px rgba(255,68,68,0.4) !important;
+}
+#logTable button:active {
+  transform: scale(0.97) !important;
+}
+
+/* Modal fade-in/out — for visibility-based modals */
+#adminLoginModal,
+#confirmModal,
+#exportModal,
+#dateRangeModal {
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  opacity: 0;
+}
+#adminLoginModal.modal-visible,
+#confirmModal.modal-visible,
+#exportModal.modal-visible,
+#dateRangeModal.modal-visible {
+  opacity: 1;
+}
+
+/* Feedback modal fade */
+#feedbackModal {
+  transition: opacity 0.25s ease;
+}
+
+/* Modal inner box scale-in */
+#adminLoginModal > div,
+#confirmModal > div,
+#exportModal > div,
+#dateRangeModal > div {
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s ease;
+  transform: scale(0.92);
+  opacity: 0;
+}
+#adminLoginModal.modal-visible > div,
+#confirmModal.modal-visible > div,
+#exportModal.modal-visible > div,
+#dateRangeModal.modal-visible > div {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* View All modal (.modal class) */
+#viewAllModal {
+  transition: opacity 0.25s ease;
+}
+
+/* Pagination buttons transition */
+#paginationContainer button {
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease !important;
+}
+#paginationContainer button:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 10px rgba(255,152,0,0.3) !important;
+  filter: brightness(1.15) !important;
+}
+#paginationContainer button:active:not(:disabled) {
+  transform: translateY(0) !important;
+}
+
+/* Feedback modal inner bars animate width */
+#barChartContainer div[style*="background:linear-gradient"] {
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Total count card pulse on load */
+#totalCount {
+  animation: countPop 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes countPop {
+  from { transform: scale(0.7); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* Modal table row hover */
+#modalLogTable tr {
+  transition: background 0.15s ease;
+}
+#modalLogTable tr:hover td {
+  background-color: rgba(200, 200, 200, 0.25) !important;
+  color: #333 !important;
+  transition: background-color 0.2s ease;
+}
+
+/* Filter select & search hover */
+#viewAllModal select,
+#viewAllModal input[type="text"] {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+#viewAllModal select:focus,
+#viewAllModal input[type="text"]:focus {
+  box-shadow: 0 0 0 3px rgba(255,152,0,0.25);
+}
+
+/* Close button */
+.close-btn {
+  transition: color 0.2s ease, transform 0.2s ease;
+  display: inline-block;
+}
+.close-btn:hover {
+  color: #fff !important;
+  transform: rotate(90deg) scale(1.2);
+}
+
+input[type="date"] {
+  color: #fff;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(1.2) !important;
+}
+</style>
+
+</head>
+<body>
+
+ <!-- TOP BAR: Admin Login (shown when in QR view) | Logout (shown when in admin view) -->
+ <div style="width: 100%; display: flex; justify-content: flex-end; padding: 10px;">
+ <button id="adminLoginBtn" onclick="openAdminLogin()" style="padding: 5px 12px; font-size: 11px; background: #ff9800; border-radius: 5px; color: white; border: none; cursor: pointer; font-weight: bold;"> Log in as Admin</button>
+ <button id="logoutBtn" onclick="logout()" style="display:none; padding: 5px 12px; font-size: 11px; background: #ff4444; border-radius: 5px; color: white; border: none; cursor: pointer; font-weight: bold;"> Logout</button>
+ </div>
+
+ <div id="clock-display">
+ <div id="realtime-clock">00:00:00</div>
+ <div id="realtime-date">Loading...</div>
+ </div>
+
+ <!-- QR CODE SECTION (shown by default) -->
+ <div id="visitor-form-section" style="display: none; text-align: center; padding: 40px;">
+ <h1 style="color: #ffffff;">CCS VISITOR LOGBOOK</h1>
+ <p style="color: #ccc; margin-bottom: 20px;"></p>
+ 
+ <div id="qrcode-container" style="background: white; padding: 20px; display: inline-block; border-radius: 15px; border: 5px solid #000000;"></div>
+ 
+ <br><br>
+ <p style="color: #ffb74d; font-weight: bold;"></p>
+ </div>
+
+ <!-- ADMIN DASHBOARD (hidden until logged in as admin) -->
+ <div id="admin-only-section" style="display: none; width: 100%; text-align: center;">
+ <h2 style="color: #f4f1ed;">ADMIN DASHBOARD</h2>
+ 
+ <div style="background: rgba(255,152,0,0.15); padding: 15px; border-radius: 10px; border: 1px solid #ff9800; display: inline-block; margin-bottom: 20px;">
+ <h3 style="margin: 0; color: #f4f4f4; font-size: 14px;">TOTAL REGISTERED VISITORS</h3>
+ <div id="totalCount" style="font-size: 32px; font-weight: bold; color: #fff;">0</div>
+ </div>
+
+ <div style="margin-bottom: 8px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+ <button onclick="viewAllEntries()" id="viewAllBtn" style="background: #eaeaea; color:rgb(0, 0, 0); padding: 10px 20px; border-radius: 5px; border:none; cursor:pointer;">View History</button>
+ <button onclick="exportToExcel()" style="background: #ffffff; color:rgb(10, 10, 10); padding: 10px 20px; border-radius: 5px; border:none; cursor:pointer;">Export to Excel</button>
+ <button onclick="printPDF()" style="background: #ffffff; color:rgb(0, 0, 0); padding: 10px 20px; border-radius: 5px; border:none; cursor:pointer;">Print to PDF</button>
+ <button onclick="openFeedbackModal()" style="background: #fffefe; color:rgb(0, 0, 0); padding: 10px 20px; border-radius: 5px; border:none; cursor:pointer;">Feedback Results</button>
+ <button onclick="openDateRangeModal()" id="dateRangeBtn" style="background: #ffffff; color:rgb(0, 0, 0); padding: 10px 20px; border-radius: 5px; border:none; cursor:pointer;">Filter by Date Range</button>
+ </div>
+
+ <!-- Active filter indicator -->
+ <div id="activeFilterBanner" style="display:none; margin-bottom:12px; background:rgba(2,119,189,0.15); border:1px solid #0277bd; border-radius:8px; padding:8px 16px; display:none; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;">
+   <span style="color:#4fc3f7; font-size:13px;">📅 Showing entries from <strong id="filterRangeLabel" style="color:#fff;"></strong></span>
+   <button onclick="clearDateRangeFilter()" style="background:#444; color:#ccc; border:none; padding:4px 12px; border-radius:5px; cursor:pointer; font-size:12px; font-weight:bold;">Clear Filter</button>
+ </div>
+
+ <table style="width: 90%; margin: auto; border-collapse: collapse;">
+ <thead>
+ <tr style="background: #333; color: #ff9800;">
+ <th style="padding:10px; width:50px;">#</th>
+ <th style="padding:10px;">Date</th>
+ <th>Time</th>
+ <th>Visitor Name</th>
+ <th>Visit Person</th>
+ <th>Purpose</th>
+ <th>Signature</th>
+ <th>Action</th>
+ </tr>
+ </thead>
+ <tbody id="logTable"></tbody>
+ </table>
+ </div>
+
+ <!-- ADMIN LOGIN MODAL -->
+ <div id="adminLoginModal" style="display:flex; visibility:hidden; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:999999; align-items:center; justify-content:center;">
+ <div style="background:rgba(20,20,20,0.97); border:1px solid rgba(255,152,0,0.5); border-radius:16px; padding:35px; text-align:center; max-width:340px; width:90%; box-shadow:0 15px 35px rgba(0,0,0,0.7);">
+ <div style="font-size:2rem; margin-bottom:8px;"></div>
+ <h3 style="color:#ff9800; margin-bottom:20px; letter-spacing:1px;">ADMIN LOGIN</h3>
+ <input type="text" id="adminUsername" placeholder="Username" style="width:100%; padding:12px; margin-bottom:12px; border-radius:8px; border:1px solid #444; background:rgba(0,0,0,0.5); color:white; box-sizing:border-box; outline:none;">
+ <!-- Password field with show/hide toggle -->
+ <div style="position:relative; width:100%; margin-bottom:8px;">
+   <input type="password" id="adminPassword" placeholder="Password" style="width:100%; padding:12px; padding-right:44px; border-radius:8px; border:1px solid #444; background:rgba(0,0,0,0.5); color:white; box-sizing:border-box; outline:none;">
+   <span onclick="const i=document.getElementById('adminPassword'); const e=this; i.type=i.type==='password'?'text':'password'; e.textContent=i.type==='password'?'👁️':'🙈';" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:16px; user-select:none;">👁️</span>
+ </div>
+ <p id="adminLoginError" style="color:#ff4444; font-size:0.85rem; margin-bottom:12px; min-height:18px;"></p>
+ <div style="display:flex; gap:10px; justify-content:center;">
+ <button onclick="submitAdminLogin()" style="padding:10px 25px; background:linear-gradient(135deg,#ffb74d,#ff9800); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; transition: transform 0.15s ease, filter 0.15s ease;">Login</button>
+ <button onclick="closeAdminLogin()" style="padding:10px 25px; background:#444; color:#ccc; border:none; border-radius:8px; cursor:pointer; font-weight:bold; transition: transform 0.15s ease, filter 0.15s ease;">Cancel</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- VIEW ALL MODAL -->
+ <div id="viewAllModal" class="modal">
+ <div class="modal-content">
+ <span class="close-btn" onclick="closeModal()">&times;</span>
+ <h2 style="color: #ff9800;">Visitor Records</h2>
+
+ <!-- SEARCH + FILTERS -->
+ <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center;">
+ <input type="text" id="modalSearchBar" placeholder=" Search by name, person, or purpose..." class="modal-search"
+ style="flex:1; min-width:200px; padding:10px; background:white; border:2px solid #ff9800; border-radius:8px; font-size:13px; color:#333; outline:none;">
+ </div>
+
+ <div style="color:#aaa; font-size:12px; margin-bottom:8px;">
+ Showing <span id="modalResultCount" style="color:#ff9800; font-weight:bold;">0</span> records
+ </div>
+
+ <div id="modalTableContainer">
+ <table id="modalTable" style="width:100%;">
+ <thead>
+ <tr><th>#</th><th>Date</th><th>Time</th><th>Visitor Name</th><th>Visit Person</th><th>Purpose</th><th>Signature</th></tr>
+ </thead>
+ <tbody id="modalLogTable"></tbody>
+ </table>
+ </div>
+ <div id="modalPaginationBar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:14px;">
+   <div style="display:flex; align-items:center; gap:10px; color:#aaa; font-size:13px;">
+     <span id="modalPageInfo">0 records</span>
+     <label style="display:flex; align-items:center; gap:8px; color:#ccc; font-size:13px;">
+       Rows:
+       <select id="modalPerPage" onchange="changeModalPerPage()" style="padding:6px 8px; border-radius:6px; border:1px solid #444; background:#111; color:#fff; outline:none;">
+         <option value="5">5</option>
+         <option value="10" selected>10</option>
+         <option value="20">20</option>
+         <option value="50">50</option>
+       </select>
+     </label>
+   </div>
+   <div id="modalPaginationBtns" style="display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end;"></div>
+ </div>
+ </div>
+ </div>
+
+ <!-- CUSTOM CONFIRM MODAL (DELETE) -->
+ <div id="confirmModal" style="display:flex; visibility:hidden; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999999; align-items:center; justify-content:center;">
+ <div style="background:rgba(20,20,20,0.97); border:1px solid rgba(255,152,0,0.4); border-radius:16px; padding:30px; text-align:center; max-width:320px; width:90%; box-shadow:0 15px 35px rgba(0,0,0,0.6);">
+ <div style="font-size:2rem; margin-bottom:10px;"></div>
+ <h3 style="color:#ff9800; margin-bottom:10px;">Delete Entry?</h3>
+ <p style="color:#ccc; font-size:0.9rem; margin-bottom:25px;">Are you sure you want to delete this entry?</p>
+ <div style="display:flex; gap:10px; justify-content:center;">
+ <button id="confirmYes" style="padding:10px 25px; background:#c62828; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:0.9rem; transition: background 0.2s ease, transform 0.15s ease;">Delete</button>
+ <button id="confirmNo" style="padding:10px 25px; background:#444; color:#ccc; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:0.9rem; transition: background 0.2s ease, transform 0.15s ease;">Cancel</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- EXPORT MODAL -->
+ <div id="exportModal" style="display:flex; visibility:hidden; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999999; align-items:center; justify-content:center;">
+ <div style="background:rgba(20,20,20,0.97); border:1px solid rgba(255,152,0,0.4); border-radius:16px; padding:30px; text-align:center; max-width:320px; width:90%; box-shadow:0 15px 35px rgba(0,0,0,0.6);">
+ <div style="font-size:2rem; margin-bottom:10px;"></div>
+ <h3 style="color:#ff9800; margin-bottom:10px;">Export to Excel</h3>
+ <p style="color:#ccc; font-size:0.9rem; margin-bottom:25px;">Are you sure you want to export all visitor logs to Excel?</p>
+ <div style="display:flex; gap:10px; justify-content:center;">
+ <button onclick="window.confirmExport()" style="padding:10px 25px; background:#2e7d32; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:0.9rem; transition: background 0.2s ease, transform 0.15s ease;"> Yes, Export</button>
+ <button onclick="closeExportModal()" style="padding:10px 25px; background:#444; color:#ccc; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:0.9rem; transition: background 0.2s ease, transform 0.15s ease;"> Cancel</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- LOGOUT CONFIRMATION MODAL -->
+ <div id="logoutModal" style="display:flex; visibility:hidden; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999999; align-items:center; justify-content:center;">
+ <div style="background:rgba(20,20,20,0.97); border:1px solid rgba(255,152,0,0.4); border-radius:16px; padding:30px; text-align:center; max-width:320px; width:90%; box-shadow:0 15px 35px rgba(0,0,0,0.6);">
+ <div style="font-size:2rem; margin-bottom:10px;"></div>
+ <h3 style="color:#ffffff; margin-bottom:10px;">Logout?</h3>
+ <p style="color:#ccc; font-size:0.9rem; margin-bottom:25px;">Are you sure you want to logout?</p>
+ <div style="display:flex; gap:10px; justify-content:center;">
+ <button id="logoutYes" style="padding:10px 25px; background:#c62828; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:0.9rem; transition: background 0.2s ease, transform 0.15s ease;">Logout</button>
+ <button id="logoutNo" style="padding:10px 25px; background:#444; color:#ccc; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:0.9rem; transition: background 0.2s ease, transform 0.15s ease;">Cancel</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- FEEDBACK MODAL -->
+ <div id="feedbackModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:99998; overflow-y:auto; padding:20px; opacity:0; transition: opacity 0.3s ease;">
+ <div style="max-width:700px; margin:0 auto; background:#1c1c1c; border-radius:12px; padding:25px; position:relative; transform: translateY(20px); transition: transform 0.3s ease;">
+
+ <!-- Header -->
+ <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid rgba(255,152,0,0.3); padding-bottom:12px;">
+ <h2 style="color:#ff9800; margin:0; font-size:1.1rem; letter-spacing:1px;"> Feedback Results</h2>
+ <button onclick="closeFeedbackModal()" style="background:transparent; color:#aaa; border:1px solid #444; border-radius:6px; padding:5px 12px; cursor:pointer; font-size:0.8rem; transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;"> Close</button>
+ </div>
+
+ <!-- Summary Row -->
+ <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:20px;">
+ <div style="background:#252525; border-radius:8px; padding:12px; text-align:center;">
+ <div style="color:#777; font-size:0.7rem; margin-bottom:4px;">RESPONSES</div>
+ <div id="fb-total" style="color:white; font-size:1.5rem; font-weight:bold;">0</div>
+ </div>
+ <div style="background:#252525; border-radius:8px; padding:12px; text-align:center;">
+ <div style="color:#777; font-size:0.7rem; margin-bottom:4px;">AVERAGE</div>
+ <div id="fb-avg" style="color:#ff9800; font-size:1.5rem; font-weight:bold;">0.00</div>
+ </div>
+ <div style="background:#252525; border-radius:8px; padding:12px; text-align:center;">
+ <div style="color:#777; font-size:0.7rem; margin-bottom:4px;">HIGHEST</div>
+ <div id="fb-highest" style="color:#66bb6a; font-size:0.8rem; font-weight:bold;">—</div>
+ </div>
+ <div style="background:#252525; border-radius:8px; padding:12px; text-align:center;">
+ <div style="color:#777; font-size:0.7rem; margin-bottom:4px;">LOWEST</div>
+ <div id="fb-lowest" style="color:#ef5350; font-size:0.8rem; font-weight:bold;">—</div>
+ </div>
+ </div>
+
+ <!-- Bar Chart -->
+ <div style="background:#252525; border-radius:8px; padding:16px; margin-bottom:16px;">
+ <p style="color:#aaa; font-size:0.75rem; margin:0 0 12px 0; text-transform:uppercase; letter-spacing:1px;">Ratings per Criteria</p>
+ <div id="barChartContainer"></div>
+ </div>
+
+ <!-- Comments -->
+ <div style="background:#252525; border-radius:8px; padding:16px;">
+ <p style="color:#aaa; font-size:0.75rem; margin:0 0 12px 0; text-transform:uppercase; letter-spacing:1px;">Comments &amp; Suggestions</p>
+ <div id="commentsContainer"><p style="color:#555; text-align:center; font-size:0.85rem;">Loading...</p></div>
+ </div>
+
+ </div>
+ </div>
+
+ <script type="module">
+ import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+ import { getFirestore, collection, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+ const firebaseConfig = {
+ apiKey: "AIzaSyBLxFIINzE7h3qY9oOEQXUKq2swoGT0P40",
+ authDomain: "logbook-system-d9872.firebaseapp.com",
+ databaseURL: "https://logbook-system-d9872-default-rtdb.firebaseio.com",
+ projectId: "logbook-system-d9872",
+ storageBucket: "logbook-system-d9872.firebasestorage.app",
+ messagingSenderId: "80738821727",
+ appId: "1:80738821727:web:953baa058457152958ddea",
+ measurementId: "G-W7DP8M96Z2"
+ };
+
+ const app2 = initializeApp(firebaseConfig, "feedback-app");
+ const db2 = getFirestore(app2);
+
+ const criteriaLabels = [
+ "Courtesy & Behaviour", "Communication", "Technical Skill",
+ "Personnel Appearance", "Transparency", "Timeliness",
+ "Work Environment", "General Rating"
+ ];
+
+ window.openFeedbackModal = async () => {
+ const modal = document.getElementById('feedbackModal');
+ const innerBox = modal.querySelector('div');
+ modal.style.display = 'block';
+ document.body.style.overflow = 'hidden';
+ requestAnimationFrame(() => {
+   modal.style.opacity = '1';
+   if (innerBox) innerBox.style.transform = 'translateY(0)';
+ });
+ document.getElementById('barChartContainer').innerHTML = '<p style="color:#777; text-align:center;">Loading...</p>';
+
+ try {
+ const q = query(collection(db2, "feedbackResponses"), orderBy("submittedAt", "desc"));
+ let snapshot = await getDocs(q);
+
+ let feedbackDocs = snapshot.docs;
+ if (window.activeDateRange) {
+   feedbackDocs = feedbackDocs.filter(doc => {
+     const data = doc.data();
+     let ts = null;
+     if (data.submittedAt?.seconds) {
+       ts = new Date(data.submittedAt.seconds * 1000);
+     }
+     return ts && !isNaN(ts) && ts >= window.activeDateRange.start && ts <= window.activeDateRange.end;
+   });
+ }
+
+ if (feedbackDocs.length === 0) {
+ const noDataMsg = window.activeDateRange 
+   ? 'Walang feedback sa selected date range.'
+   : 'Walang feedback pa.';
+ document.getElementById('barChartContainer').innerHTML = `<p style="color:#777; text-align:center;">${noDataMsg}</p>`;
+ document.getElementById('fb-total').textContent = '0';
+ return;
+ }
+
+ const criteriaTotals = Array(8).fill(0);
+ const criteriaCounts = Array(8).fill(0);
+ let grandTotal = 0, grandCount = 0;
+
+ feedbackDocs.forEach((doc) => {
+ const ratings = doc.data().ratings || {};
+ Object.entries(ratings).forEach(([key, val]) => {
+ const match = key.match(/^q(\d+)(?:_|$)/);
+ if (match) {
+ const idx = parseInt(match[1]) - 1;
+ if (idx >= 0 && idx < 8) {
+ criteriaTotals[idx] += parseInt(val);
+ criteriaCounts[idx]++;
+ grandTotal += parseInt(val);
+ grandCount++;
+ }
+ }
+ });
+ });
+
+ const averages = criteriaTotals.map((total, i) =>
+ criteriaCounts[i] > 0 ? (total / criteriaCounts[i]).toFixed(2) : "0.00"
+ );
+
+ const overallAvg = grandCount > 0 ? (grandTotal / grandCount).toFixed(2) : '0.00';
+ const numericAvgs = averages.map(Number);
+ const maxVal = Math.max(...numericAvgs);
+ const minVal = Math.min(...numericAvgs.filter(a => a > 0));
+ const highestLabel = criteriaLabels[numericAvgs.indexOf(maxVal)];
+ const lowestLabel = criteriaLabels[numericAvgs.indexOf(minVal)];
+
+ document.getElementById('fb-total').textContent = feedbackDocs.length;
+ document.getElementById('fb-avg').textContent = overallAvg + ' / 5';
+ document.getElementById('fb-highest').textContent = highestLabel;
+ document.getElementById('fb-lowest').textContent = lowestLabel;
+
+ let chartHTML = '<div style="display:flex; flex-direction:column; gap:12px;">';
+ criteriaLabels.forEach((label, i) => {
+ const avg = parseFloat(averages[i]);
+ const pct = (avg / 5) * 100;
+ const color = avg >= 4 ? '#66bb6a' : avg >= 3 ? '#ff9800' : '#ef5350';
+ chartHTML += `
+ <div>
+   <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+     <span style="color:#ccc; font-size:0.82rem;">${label}</span>
+     <span style="color:${color}; font-weight:bold; font-size:0.82rem;">${avg} / 5</span>
+   </div>
+   <div style="background:rgba(255,255,255,0.1); border-radius:20px; height:22px; overflow:hidden;">
+     <div class="bar-fill" data-pct="${pct}" data-color="${color}"
+          style="width:0%; height:100%; background:linear-gradient(90deg, ${color}, ${color}99); border-radius:20px; transition: width 0.7s cubic-bezier(0.4,0,0.2,1);">
+     </div>
+   </div>
+ </div>
+ `;
+ });
+ chartHTML += '</div>';
+ document.getElementById('barChartContainer').innerHTML = chartHTML;
+
+ requestAnimationFrame(() => {
+   setTimeout(() => {
+     document.querySelectorAll('.bar-fill').forEach(bar => {
+       bar.style.width = bar.dataset.pct + '%';
+     });
+   }, 80);
+ });
+
+ const comments = [];
+ feedbackDocs.forEach((doc) => {
+   const c  = (doc.data().comments       || '').trim();
+   const ct = (doc.data().contactDetails || '').trim();
+   if (c || ct) comments.push({ comment: c, contact: ct });
+ });
+
+ if (comments.length === 0) {
+   document.getElementById('commentsContainer').innerHTML = '<p style="color:#555; text-align:center; font-size:0.85rem;">Walang comments pa.</p>';
+ } else {
+   let commentsHTML = `<div style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;">`;
+   comments.forEach((item, i) => {
+     commentsHTML += `
+       <div style="padding:10px 12px; background:#1c1c1c; border-radius:6px; border-left:3px solid rgba(255,152,0,0.4); transition: background 0.2s ease;">
+         <div style="display:flex; gap:8px; align-items:flex-start;">
+           <span style="color:#ff9800; font-size:0.75rem; min-width:20px; padding-top:2px;">${i + 1}.</span>
+           <div style="flex:1;">
+             ${item.comment ? `<p style="color:#ccc; font-size:0.85rem; margin:0 0 5px 0; line-height:1.5;">${item.comment}</p>` : ''}
+             ${item.contact ? `<p style="color:#888; font-size:0.78rem; margin:0;">Contact: <span style="color:#ffb74d;">${item.contact}</span></p>` : ''}
+           </div>
+         </div>
+       </div>`;
+   });
+   commentsHTML += '</div>';
+   document.getElementById('commentsContainer').innerHTML = commentsHTML;
+ }
+
+ } catch (err) {
+ document.getElementById('barChartContainer').innerHTML = `<p style="color:#ef5350; text-align:center;">Error: ${err.message}</p>`;
+ }
+ };
+
+ window.closeFeedbackModal = () => {
+ const modal = document.getElementById('feedbackModal');
+ const innerBox = modal.querySelector('div');
+ modal.style.opacity = '0';
+ if (innerBox) innerBox.style.transform = 'translateY(20px)';
+ setTimeout(() => {
+   modal.style.display = 'none';
+   document.body.style.overflow = '';
+ }, 300);
+ };
+ </script>
+
+ <!-- DATE RANGE FILTER MODAL -->
+ <div id="dateRangeModal" style="display:flex; visibility:hidden; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:999999; align-items:center; justify-content:center; padding:16px;">
+ <div style="background:rgba(18,18,18,0.98); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:24px; max-width:760px; width:100%; box-shadow:0 28px 80px rgba(0,0,0,0.55); color:#eee;">
+   <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:18px;">
+     <div>
+       <h3 style="margin:0 0 6px 0; color:#4fc3f7; letter-spacing:1px;">Filter by Date Range</h3>
+       <p style="margin:0; color:#bbb; font-size:0.92rem;">Quick presets plus exact calendar selection.</p>
+     </div>
+     <button onclick="closeDateRangeModal()" style="background:#222; color:#ccc; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:8px 14px; cursor:pointer;">Close</button>
+   </div>
+
+   <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:18px;">
+     <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:18px; padding:18px; min-height:320px;">
+       <h4 style="margin:0 0 14px 0; color:#fff; font-size:0.95rem; letter-spacing:0.8px;">Quick picks</h4>
+       <div style="display:grid; gap:10px;">
+         <button id="preset1" type="button" onclick="applyPreset(1)" style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); background:#111; color:#fff; text-align:left; cursor:pointer;">Today</button>
+         <button id="preset7" type="button" onclick="applyPreset(7)" style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); background:#111; color:#fff; text-align:left; cursor:pointer;">Last 7 days</button>
+         <button id="preset30" type="button" onclick="applyPreset(30)" style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); background:#111; color:#fff; text-align:left; cursor:pointer;">Last 30 days</button>
+         <button id="preset90" type="button" onclick="applyPreset(90)" style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); background:#111; color:#fff; text-align:left; cursor:pointer;">Last 6 months</button>
+         <button id="preset365" type="button" onclick="applyPreset(365)" style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); background:#111; color:#fff; text-align:left; cursor:pointer;">Last year</button>
+         <button type="button" onclick="clearDateRangeFilter(); closeDateRangeModal()" style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); background:#111; color:#ffb74d; text-align:left; cursor:pointer;">All time</button>
+       </div>
+     </div>
+
+     <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:18px; padding:18px;">
+       <h4 style="margin:0 0 14px 0; color:#fff; font-size:0.95rem; letter-spacing:0.8px;">Exact range</h4>
+       <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px;">
+         <label style="flex:1; min-width:180px; display:flex; flex-direction:column; gap:8px; font-size:0.82rem; color:#bbb;">
+           <span>Start date</span>
+           <input type="date" id="filterStartDate" onchange="updateDatePreview()" style="width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.55); color:#fff; outline:none;">
+         </label>
+         <label style="flex:1; min-width:180px; display:flex; flex-direction:column; gap:8px; font-size:0.82rem; color:#bbb;">
+           <span>End date</span>
+           <input type="date" id="filterEndDate" onchange="updateDatePreview()" style="width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.55); color:#fff; outline:none;">
+         </label>
+       </div>
+       <div id="dateRangePreview" style="min-height:32px; color:#ccc; font-size:0.9rem; line-height:1.5;">Select start and end date.</div>
+     </div>
+   </div>
+
+   <p id="dateRangeError" style="color:#ff7777; font-size:0.88rem; margin:14px 0 0 0; min-height:18px;"></p>
+   <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:18px;">
+     <button onclick="applyDateRangeFilter()" style="padding:12px 26px; border-radius:12px; border:none; background:linear-gradient(135deg,#4fc3f7,#0277bd); color:white; font-weight:bold; cursor:pointer;">Apply Filter</button>
+     <button onclick="closeDateRangeModal()" style="padding:12px 26px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.5); color:#ccc; cursor:pointer;">Cancel</button>
+   </div>
+ </div>
+ </div>
+
+ <script type="module" src="script.js"></script>
+
+ <!-- Transition helpers for visibility-based modals -->
+ <script>
+ function openModalAnimated(id) {
+   const el = document.getElementById(id);
+   el.style.visibility = 'visible';
+   el.classList.add('modal-visible');
+ }
+ function closeModalAnimated(id, callback) {
+   const el = document.getElementById(id);
+   el.classList.remove('modal-visible');
+   setTimeout(() => {
+     el.style.visibility = 'hidden';
+     if (callback) callback();
+   }, 260);
+ }
+
+ window.closeExportModal = () => closeModalAnimated('exportModal');
+
+ document.addEventListener('DOMContentLoaded', () => {
+   document.querySelectorAll('button').forEach(btn => {
+     btn.addEventListener('mouseenter', function() {
+       if (!this.disabled) this.style.filter = 'brightness(1.1)';
+     });
+     btn.addEventListener('mouseleave', function() {
+       this.style.filter = '';
+     });
+   });
+ });
+</script>
+</body>
+</html>

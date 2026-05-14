@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "logbook-system-d9872",
+    "logbook": "logbook-system-d9872"
+  },
+  "targets": {},
+  "etags": {}
+}

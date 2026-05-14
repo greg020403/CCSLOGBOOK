@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MinSU CCS Feedback Form</title>
+  <style>
+    :root {
+      --ccs-navy: #1a3a5a;
+      --ccs-orange: #e67e22;
+      --ccs-blue: #0099db;
+      --white: rgba(255, 255, 255, 0.92);
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 10px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: #f4f4f4;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: var(--white);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-sizing: border-box;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .header-logos {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .header-logos img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+    }
+
+    h1 {
+      color: var(--ccs-navy);
+      font-size: 1.1rem;
+      margin: 2px 0;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    .sub-header {
+      color: var(--ccs-orange);
+      font-size: 1.2rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+      border-bottom: 2px solid var(--ccs-orange);
+      display: inline-block;
+      padding-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    .logbook-section {
+      background: rgba(26, 58, 90, 0.06);
+      border: 2px solid rgba(26, 58, 90, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .logbook-section h3 {
+      color: var(--ccs-navy);
+      font-size: 1rem;
+      text-transform: uppercase;
+      margin: 0 0 15px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--ccs-orange);
+    }
+
+    .visitor-row {
+      border: 1px solid rgba(26, 58, 90, 0.2);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.6);
+      position: relative;
+    }
+
+    .sig-container-row {
+      background: white;
+      border-radius: 8px;
+      border: 2px solid #bbb;
+      margin-top: 5px;
+      position: relative;
+    }
+
+    .sig-canvas-row {
+      width: 100%;
+      height: 160px;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+      border-radius: 6px;
+    }
+
+    .logbook-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .logbook-grid .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .logbook-label {
+      display: block;
+      font-weight: bold;
+      font-size: 0.82rem;
+      color: var(--ccs-navy);
+      margin-bottom: 4px;
+    }
+
+    .logbook-input,
+    select.logbook-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #bbb;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      background: white;
+      color: #222;
+      appearance: auto;
+    }
+
+    .btn-clear-sig {
+      width: 100%;
+      padding: 10px;
+      background: #757575;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin: 20px 0;
+      background: rgba(26, 58, 90, 0.05);
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .info-grid label {
+      font-weight: bold;
+      font-size: 0.8rem;
+      color: var(--ccs-navy);
+    }
+
+    .info-grid input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      margin-top: 5px;
+      box-sizing: border-box;
+      background: #fdfdfd;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    #questionsBody tr {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 2px solid #eee;
+      padding: 20px 0;
+    }
+
+    .criteria-col {
+      text-align: left;
+      padding: 0 0 12px 0;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .likert-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9f9f9;
+      padding: 15px 10px;
+      border-radius: 8px;
+    }
+
+    .likert-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+    }
+
+    .likert-option label {
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: var(--ccs-navy);
+    }
+
+    input[type="radio"] {
+      width: 25px;
+      height: 25px;
+      cursor: pointer;
+    }
+
+    textarea {
+      width: 100%;
+      border-radius: 8px;
+      padding: 12px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      font-size: 1rem;
+    }
+
+    .btn-submit-all {
+      width: 100%;
+      padding: 20px;
+      background: linear-gradient(135deg, #04b5e6, #7cbdff);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 25px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-overlay {
+      display: flex;
+      visibility: hidden;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.show {
+      visibility: visible;
+    }
+
+    .modal-box {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      width: 80%;
+      max-width: 300px;
+    }
+
+    .visitor-row-title {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .logbook-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <header>
+      <div class="header-logos">
+        <img src="minsu.png" alt="MinSU Logo">
+        <div style="flex-grow: 1;">
+          <h1>MINDORO STATE UNIVERSITY</h1>
+          <h1 style="color: #e67e22;">COLLEGE OF COMPUTER STUDIES</h1>
+        </div>
+        <img src="IT.png" alt="CCS Logo">
+      </div>
+
+      <div class="logbook-section">
+        <h3>Visitor Logbook Entry</h3>
+        <div id="visitor-rows-container"></div>
+      </div>
+
+      <div class="sub-header">FEEDBACK FORM</div>
+      <div style="margin-top: 15px; font-size: 0.85rem; color: #444;">
+        <strong>(EASE OF DOING BUSINESS R.A. 11032)</strong>
+        <p>Evaluate our service from 1 (Lowest) to 5 (Highest).</p>
+      </div>
+    </header>
+
+    <div class="info-grid">
+      <div>
+        <label>Personnel / Office:</label>
+        <input type="text" id="personnelName" value="CCS Faculty Office" readonly>
+      </div>
+      <div>
+        <label>Date / Petsa:</label>
+        <input type="text" id="feedbackDate" readonly>
+      </div>
+    </div>
+
+    <form id="mainForm">
+      <table>
+        <tbody id="questionsBody"></tbody>
+      </table>
+
+      <div style="margin-top:20px;">
+        <label class="logbook-label">Comments / Suggestions:</label>
+        <textarea id="comments" rows="3" placeholder="Optional..."></textarea>
+      </div>
+
+      <div style="margin-top:15px; background: #fffde7; padding: 15px; border-radius: 8px;">
+        <label class="logbook-label">Contact Details (Name/Email/Phone):</label>
+        <input type="text" id="contactDetails" class="logbook-input" placeholder="How can we reach you?">
+      </div>
+
+      <button type="submit" class="btn-submit-all">SUBMIT LOGBOOK & FEEDBACK</button>
+    </form>
+  </div>
+
+  <div id="successModal" class="modal-overlay">
+    <div class="modal-box">
+      <h1 style="font-size: 3rem;">✅</h1>
+      <h2 style="color: var(--ccs-navy);">Thank You!</h2>
+      <p>Submitted Successfully.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLxFIINzE7h3qY9oOEQXUKq2swoGT0P40",
+      authDomain: "logbook-system-d9872.firebaseapp.com",
+      projectId: "logbook-system-d9872",
+      storageBucket: "logbook-system-d9872.firebasestorage.app",
+      messagingSenderId: "80738821727",
+      appId: "1:80738821727:web:953baa058457152958ddea"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.getElementById('feedbackDate').value = new Date().toLocaleString();
+
+    // ── SIGNATURE MANAGER ────────────────────────────────────────
+    const sigStates = {};
+
+    function initSigCanvas(canvas, index) {
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+
+      function resize() {
+        const dpr = Math.max(window.devicePixelRatio || 1, 1);
+        let snap = null;
+        try { snap = canvas.toDataURL(); } catch (e) { }
+        canvas.width = canvas.offsetWidth * dpr;
+        canvas.height = canvas.offsetHeight * dpr;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr, dpr);
+        if (snap) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0, canvas.offsetWidth, canvas.offsetHeight);
+          img.src = snap;
+        }
+      }
+
+      const ro = new ResizeObserver(resize);
+      ro.observe(canvas);
+      resize();
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+      };
+
+      const start = (e) => {
+        e.preventDefault();
+        drawing = true;
+        ctx.beginPath();
+        const p = getPos(e);
+        ctx.moveTo(p.x, p.y);
+      };
+
+      const move = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#000000';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+
+      const stop = () => drawing = false;
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      canvas.addEventListener('mouseup', stop);
+      canvas.addEventListener('mouseleave', stop);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', stop);
+
+      sigStates[index] = {
+        canvas,
+        clear: () => {
+          const dpr = Math.max(window.devicePixelRatio || 1, 1);
+          ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+        }
+      };
+    }
+
+    // ── ROW MANAGEMENT ────────────────────────────────────────────
+    let rowCount = 0;
+    let personOptions = [];
+
+    async function loadPersonOptions() {
+      try {
+        const snapshot = await getDocs(collection(db, 'personToVisit'));
+        personOptions = [];
+        console.log(snapshot)
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          console.log(doc.data())
+          const getValue = (...names) => {
+            for (const name of names) {
+              const value = data[name];
+              if (value !== undefined && value !== null) {
+                const str = value.toString().trim();
+                if (str) return str;
+              }
+            }
+            return '';
+          };
+
+          const normalizeNamePart = value => value.toString().trim().replace(/\s+/g, ' ');
+          const buildFullName = () => {
+            const firstName = normalizeNamePart(getValue('First Name', 'FirstName', 'First name', 'firstName', 'first_name', 'Fname', 'fname'));
+            const middleName = normalizeNamePart(getValue('MiddleName', 'Middle Name', 'Middle name', 'middleName', 'middle_name'));
+            const lastName = normalizeNamePart(getValue('Last Name', 'LastName', 'Last name', 'lastName', 'last_name', 'Lname', 'lname'));
+            return [firstName, middleName, lastName].filter(Boolean).join(' ');
+          };
+
+          let fullName = getValue('Full Name', 'FullName', 'fullName', 'full name', 'displayName', 'DisplayName');
+          if (!fullName) fullName = buildFullName();
+          if (!fullName) fullName = getValue('Name', 'name', 'FullName', 'displayName', 'DisplayName');
+          if (!fullName) {
+            fullName = doc.id
+              .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+              .replace(/_/g, ' ')
+              .replace(/\b\w/g, c => c.toUpperCase());
+          }
+          if (fullName) {
+            personOptions.push({ id: doc.id, name: fullName });
+          }
+        });
+
+        // Sort by name
+        personOptions.sort((a, b) => a.name.localeCompare(b.name));
+
+        // Fallback if no data
+        if (personOptions.length === 0) {
+          personOptions = [
+            { id: 'Dean', name: 'Dean' },
+            { id: 'Faculty_1', name: 'Faculty 1' },
+            { id: 'Faculty_2', name: 'Faculty 2' },
+            { id: 'Faculty_3', name: 'Faculty 3' },
+            { id: 'Faculty_4', name: 'Faculty 4' },
+            { id: 'Faculty_5', name: 'Faculty 5' },
+            { id: 'Faculty_6', name: 'Faculty 6' },
+            { id: 'Faculty_7', name: 'Faculty 7' },
+            { id: 'LabTechnician', name: 'Lab Technician' },
+            { id: 'DeanSecretary', name: 'Dean Secretary' }
+          ];
+        }
+      } catch (error) {
+        console.error('Could not load person list from Firebase:', error);
+        // Fallback options
+        personOptions = [
+          { id: 'Dean', name: 'Dean' },
+          { id: 'Faculty_1', name: 'Faculty 1' },
+          { id: 'Faculty_2', name: 'Faculty 2' },
+          { id: 'Faculty_3', name: 'Faculty 3' },
+          { id: 'Faculty_4', name: 'Faculty 4' },
+          { id: 'Faculty_5', name: 'Faculty 5' },
+          { id: 'Faculty_6', name: 'Faculty 6' },
+          { id: 'Faculty_7', name: 'Faculty 7' },
+          { id: 'LabTechnician', name: 'Lab Technician' },
+          { id: 'DeanSecretary', name: 'Dean Secretary' }
+        ];
+      }
+    }
+
+    window.addVisitorRow = function () {
+      const i = rowCount++;
+      const container = document.getElementById('visitor-rows-container');
+      const div = document.createElement('div');
+      div.className = 'visitor-row';
+      div.id = `visitor-row-${i}`;
+
+      // Build select options dynamically
+      let selectOptions = '<option value="" disabled selected>-- Select Person --</option>';
+      personOptions.forEach(person => {
+        selectOptions += `<option value="${person.id}">${person.name}</option>`;
+      });
+
+      div.innerHTML = `
+      <div class="logbook-grid">
+        <div>
+          <label class="logbook-label">Full Name:</label>
+          <input type="text" class="logbook-input visitor-name" placeholder="Enter full name">
+        </div>
+        <div>
+          <label class="logbook-label">Person to Visit:</label>
+          <select class="logbook-input visitor-person">
+            ${selectOptions}
+          </select>
+        </div>
+        <div class="full-width">
+          <label class="logbook-label">Purpose of Visit:</label>
+          <input type="text" class="logbook-input visitor-purpose" placeholder="Enter purpose of visit">
+        </div>
+        <div class="full-width">
+          <label class="logbook-label">Signature (Lagda):</label>
+          <div class="sig-container-row">
+            <canvas class="sig-canvas-row" id="sig-canvas-${i}"></canvas>
+          </div>
+          <button type="button" class="btn-clear-sig" onclick="clearSig(${i})">🗑 Clear Signature</button>
+        </div>
+      </div>
+    `;
+      container.appendChild(div);
+
+      requestAnimationFrame(() => {
+        const canvas = document.getElementById(`sig-canvas-${i}`);
+        initSigCanvas(canvas, i);
+      });
+    };
+
+    window.removeVisitorRow = function () {
+      const container = document.getElementById('visitor-rows-container');
+      if (container.children.length <= 1) {
+        alert("Kailangan ng kahit isang visitor entry.");
+        return;
+      }
+      const last = container.lastElementChild;
+      const lastIndex = parseInt(last.id.replace('visitor-row-', ''));
+      delete sigStates[lastIndex];
+      container.removeChild(last);
+    };
+
+    window.clearSig = function (i) {
+      if (sigStates[i]) sigStates[i].clear();
+    };
+
+    // ── FEEDBACK CRITERIA ─────────────────────────────────────────
+    const criteria = [
+      { eng: "Courtesy and Behaviour", tag: "Magalang at maayos at pakikitungo." },
+      { eng: "Communication", tag: "Kakayahang makapaghatid ng malinaw na mensahe." },
+      { eng: "Technical Skill", tag: "Kakayahang sumagot sa mga katanungan." },
+      { eng: "Personnel Appearance", tag: "Maayos na pananamit." },
+      { eng: "Transparency", tag: "Bukas at mabilis na paglilingkod." },
+      { eng: "Timeliness", tag: "Napapanahong pagtugon." },
+      { eng: "Work Environment", tag: "Maayos at kaaya-ayang tanggapan." },
+      { eng: "General Rating", tag: "Sa pangkalahatan, anong grado?" }
+    ];
+
+    const tbody = document.getElementById('questionsBody');
+    criteria.forEach((item, index) => {
+      tbody.innerHTML += `
+      <tr>
+        <td class="criteria-col">
+          <strong>${index + 1}. ${item.eng}</strong><br>
+          <small style="color:#666">${item.tag}</small>
+        </td>
+        <td class="likert-row">
+          ${[5, 4, 3, 2, 1].map(num => `
+            <div class="likert-option">
+              <label>${num}</label>
+              <input type="radio" name="q${index}" value="${num}">
+            </div>
+          `).join('')}
+        </td>
+      </tr>`;
+    });
+
+    // ── SUBMIT ────────────────────────────────────────────────────
+    document.getElementById('mainForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const submitBtn = document.querySelector('.btn-submit-all');
+
+      const rows = document.querySelectorAll('.visitor-row');
+      let valid = true;
+      rows.forEach((row, idx) => {
+        const name = row.querySelector('.visitor-name').value.trim();
+        const person = row.querySelector('.visitor-person').value.trim();
+        if (!name) {
+          alert(`Please enter the name for Visitor ${idx + 1}.`);
+          valid = false;
+        }
+        if (!person) {
+          alert(`Please select a Person to Visit for Visitor ${idx + 1}.`);
+          valid = false;
+        }
+      });
+      if (!valid) return;
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Submitting...";
+
+      try {
+        for (const row of [...rows]) {
+          const rowIndex = parseInt(row.id.replace('visitor-row-', ''));
+          const sig = sigStates[rowIndex]?.canvas?.toDataURL() || '';
+          const personToVisit = row.querySelector('.visitor-person').value.trim();
+
+          await addDoc(collection(db, personToVisit), {
+            visitorName: row.querySelector('.visitor-name').value.trim(),
+            personToVisit: personToVisit,
+            purpose: row.querySelector('.visitor-purpose').value.trim(),
+            signature: sig,
+            createdAt: serverTimestamp()
+          });
+
+          await addDoc(collection(db, "visitorLogbook"), {
+            visitorName: row.querySelector('.visitor-name').value.trim(),
+            personToVisit: personToVisit,
+            purpose: row.querySelector('.visitor-purpose').value.trim(),
+            signature: sig,
+            createdAt: serverTimestamp()
+          });
+        }
+
+        const ratings = {};
+        criteria.forEach((_, i) => {
+          const sel = document.querySelector(`input[name="q${i}"]:checked`);
+          ratings[`q${i + 1}`] = sel ? sel.value : "0";
+        });
+        await addDoc(collection(db, "feedbackResponses"), {
+          ratings: ratings,
+          comments: document.getElementById('comments').value,
+          contactDetails: document.getElementById('contactDetails').value,
+          submittedAt: serverTimestamp()
+        });
+
+        document.getElementById('successModal').classList.add('show');
+        setTimeout(() => location.reload(), 3000);
+
+      } catch (err) {
+        alert("Error: " + err.message);
+        submitBtn.disabled = false;
+        submitBtn.innerText = "SUBMIT LOGBOOK & FEEDBACK";
+      }
+    };
+
+    // Initialize person options on page load
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadPersonOptions();
+      // Add initial visitor row
+      addVisitorRow();
+    });
+  </script>
+
+</body>
+
+</html>

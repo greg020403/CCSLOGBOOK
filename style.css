@@ -1,0 +1,262 @@
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+::-webkit-scrollbar-thumb {
+  background: #ff9800;
+  border-radius: 10px;
+}
+
+* { 
+  box-sizing: border-box; 
+}
+
+body {
+  font-family: 'Poppins', "Segoe UI", Tahoma, sans-serif;
+  background: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), 
+              url('CCS.png') no-repeat center center fixed;
+  background-size: cover;
+  margin: 0;
+  padding: 20px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* Glassmorphism Containers para sa User Form at Admin View */
+#user-view, #admin-view, .login-container {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  padding: 30px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 152, 0, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+  width: 100%;
+  max-width: 1000px;
+  margin-top: 20px;
+  text-align: center;
+}
+
+/* Clock Styling */
+#clock-display {
+  text-align: center;
+  margin-bottom: 25px;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 15px 40px;
+  border-radius: 15px;
+  border-bottom: 3px solid #ff9800;
+  box-shadow: 0 4px 15px rgba(255, 152, 0, 0.2);
+}
+
+#realtime-clock { 
+  font-size: 50px; 
+  color: #ffffff; 
+  font-weight: 800; 
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px rgba(0, 0, 0, 0.6);
+  margin: 0;
+}
+
+#realtime-date { 
+  font-size: 18px; 
+  color: #fefefe; 
+  text-transform: uppercase;
+  margin-top: 5px;
+}
+
+/* Inputs (Textboxes) */
+input {
+  width: 100%;
+  max-width: 450px;
+  padding: 14px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  font-size: 16px;
+  margin-bottom: 15px;
+  color: #222;
+  outline: none;
+}
+
+input:focus {
+  border: 2px solid #ff9800;
+  box-shadow: 0 0 10px rgba(255, 152, 0, 0.4);
+}
+
+/* Buttons */
+button {
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 50px;
+  border: none;
+  padding: 15px 45px;
+  font-size: 16px;
+  color: white;
+  background: linear-gradient(135deg, #ffb74d, #ff9800);
+  box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+}
+
+/* Signature Pad Wrapper */
+#canvas-wrapper {
+  background: #f9f9f9;
+  padding: 15px;
+  border-radius: 12px;
+  border: 2px solid #ff9800;
+  display: inline-block;
+  margin: 10px 0;
+}
+
+#signature-pad {
+  background: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  cursor: crosshair;
+}
+
+/* Tables Styling para sa Admin */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  border: 1px solid rgba(255, 152, 0, 0.4);
+}
+
+th {
+  background-color: rgba(255, 152, 0, 0.15);
+  color: #ff9800;
+  padding: 12px 10px;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-align: center;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 152, 0, 0.4);
+}
+
+td {
+  background-color: #ffffff;
+  padding: 10px 10px;
+  color: #333;
+  font-weight: 500;
+  font-size: 13px;
+  vertical-align: middle;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+  border: 1px solid rgba(200, 200, 200, 0.7);
+}
+
+/* Solid zebra striping — main dashboard table */
+#logTable tr:nth-child(odd) td {
+  background-color: #ffffff !important;
+  color: #333 !important;
+}
+#logTable tr:nth-child(even) td {
+  background-color: #f0f0f0 !important;
+  color: #333 !important;
+}
+#logTable tr:hover td {
+  background-color: rgba(255, 152, 0, 0.18) !important;
+  color: #111 !important;
+}
+
+/* Modal table hover — light gray fade */
+#modalLogTable tr:hover td {
+  background-color: rgba(200, 200, 200, 0.25) !important;
+  color: #e9e9e981 !important;
+  transition: background-color 0.2s ease;
+}
+
+/* Signature column */
+td:nth-child(7) {
+  text-align: center;
+  max-width: 90px;
+}
+
+td img {
+  display: block;
+  margin: 0 auto;
+  width: 70px;
+  height: 40px;
+  object-fit: contain;
+  background: white;
+  border-radius: 4px;
+  border: 1px solid #eee;
+}
+
+/* =====================================================
+   MODALS — fixed scrollbar + body scroll lock
+   ===================================================== */
+
+/* Kapag bukas ang modal, i-lock ang body at html scroll */
+html.modal-open,
+body.modal-open {
+  overflow: hidden;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.9);
+  overflow-y: auto;   /* Scrollbar nasa modal overlay lang */
+  overflow-x: hidden;
+}
+
+.modal-content {
+  background: rgba(0, 0, 0, 0);
+  border: none;
+  border-radius: 20px;
+  padding: 40px;
+  width: 90%;
+  max-width: 1100px;
+  margin: 50px auto;
+  box-shadow: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  /* Walang sariling scroll — ang .modal overlay na ang mag-scroll */
+  overflow: visible;
+}
+
+.close-btn {
+  color: #ff9800;
+  float: right;
+  font-size: 30px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.modal-search {
+  background: white;
+  border: 2px solid #ff9800;
+  max-width: 100%;
+  margin-bottom: 20px;
+}
+
+/* Total Counter Card */
+#totalCounter {
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+/* Fullscreen Signature Controls */
+#fullscreen-controls {
+  display: none;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.fs-btn {
+  padding: 10px 25px;
+  font-size: 14px;
+}
+
